@@ -990,11 +990,3 @@ Tripr est un espace de décision collective pour organiser un séjour en groupe.
 8. un podium permet de faire émerger les préférences du groupe.
 
 Le recours aux **places réservées** permet d’anticiper la taille finale du groupe sans introduire de profils fictifs, tout en conservant le besoin principal : filtrer correctement les logements et organiser une décision collective claire.
-
----
-
-Si tu veux, je peux maintenant te produire la suite logique sous forme de :
-
-1. **découpage en epics**,  
-2. **liste exhaustive de user stories**,  
-3. ou **règles d’acceptation par fonctionnalité**.
