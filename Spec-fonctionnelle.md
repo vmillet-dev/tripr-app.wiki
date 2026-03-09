@@ -316,12 +316,19 @@ La discussion est liée aux annonces uniquement.
 ## 14. Vote et classement
 
 ### 14.1 Système de vote
-Chaque membre peut voter sur chaque annonce de la sélection commune :
-- 👍 Pour
-- 👎 Contre
-- Pas de vote (par défaut)
+Tripr utilise une échelle simple de 1 à 5 :
 
-Un membre peut changer son vote à tout moment.
+| Niveau | Valeur |
+|---|---:|
+| 👎 | 1 |
+| 😕 | 2 |
+| 😐 | 3 |
+| 😊 | 4 |
+| 🤩 | 5 |
+
+- un membre peut avoir un seul vote par annonce,
+- il peut modifier son vote,
+- en l’absence de vote, aucun score n’est attribué.
 
 ### 14.2 Affichage des votes
 Sur chaque annonce : nombre de Pour, nombre de Contre, membres n'ayant pas voté. Le détail de qui a voté quoi est visible par tous.
