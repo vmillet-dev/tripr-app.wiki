@@ -1,21 +1,3 @@
-Bien sûr — voici une **version régénérée et nettoyée de la spec fonctionnelle complète**, en retirant explicitement :
-
-- **commentaires threadés**
-- **push notifications**
-- **QR code**
-- **heatmap**
-- **digest email**
-- **bulk actions**
-- **versioning optimiste explicite**
-
-J’en ai profité pour :
-- **resserrer le scope MVP**,
-- **uniformiser la terminologie**,
-- **garder ton intention produit**,
-- **supprimer les éléments non essentiels ou trop coûteux**.
-
----
-
 # Spécification Fonctionnelle — Tripr (MVP v2.1)
 
 ## 1. Vision produit
