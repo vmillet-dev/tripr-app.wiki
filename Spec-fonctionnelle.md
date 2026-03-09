@@ -139,10 +139,10 @@ Un visiteur non inscrit est une personne ayant ouvert le lien d’invitation san
 
 ## 5. Entités fonctionnelles principales
 
-## 5.1 Voyage
+### 5.1 Voyage
 Le voyage est l’objet principal de l’application.
 
-### Informations du voyage
+#### Informations du voyage
 | Champ | Obligatoire | Description |
 |---|---|---|
 | Titre | Oui | Nom libre du voyage |
@@ -153,7 +153,7 @@ Le voyage est l’objet principal de l’application.
 
 ---
 
-## 5.2 Membre
+### 5.2 Membre
 Chaque membre possède :
 - une identité visible dans le voyage,
 - un statut de participation,
@@ -161,7 +161,7 @@ Chaque membre possède :
 - éventuellement des votes,
 - éventuellement des messages dans les conversations.
 
-### Statuts possibles d’un membre
+#### Statuts possibles d’un membre
 | Statut | Définition |
 |---|---|
 | Critères manquants | Le membre a rejoint le voyage mais n’a pas encore complété ses critères |
@@ -170,7 +170,7 @@ Chaque membre possède :
 
 ---
 
-## 5.3 Critères individuels
+### 5.3 Critères individuels
 Chaque membre peut renseigner :
 - une ou plusieurs villes souhaitées,
 - un budget total personnel alloué au logement,
@@ -180,7 +180,7 @@ Un membre peut modifier ses critères à tout moment.
 
 ---
 
-## 5.4 Critères collectifs
+### 5.4 Critères collectifs
 Les critères collectifs sont calculés à partir des informations disponibles dans le groupe.
 
 Ils incluent :
@@ -193,10 +193,10 @@ Ils incluent :
 
 ---
 
-## 5.5 Annonce
+### 5.5 Annonce
 Une annonce est un logement issu d’une source partenaire et affiché dans Tripr.
 
-### Informations affichables d’une annonce
+#### Informations affichables d’une annonce
 - titre
 - ville
 - source
@@ -209,7 +209,7 @@ Une annonce est un logement issu d’une source partenaire et affiché dans Trip
 
 ---
 
-## 5.6 Sélection d’annonces
+### 5.6 Sélection d’annonces
 Une annonce sélectionnée est une annonce volontairement isolée du catalogue général pour devenir un objet de discussion et de décision.
 
 Une annonce sélectionnée :
@@ -219,20 +219,20 @@ Une annonce sélectionnée :
 
 ---
 
-## 5.7 Vote / évaluation
+### 5.7 Vote / évaluation
 Les membres évaluent les annonces sélectionnées selon une échelle commune.  
 Les évaluations alimentent le classement collectif.
 
 ---
 
-## 5.8 Conversation par annonce
+### 5.8 Conversation par annonce
 Chaque annonce sélectionnée possède un fil de discussion indépendant.
 
 ---
 
-## 6. Création d’un voyage
+### 6. Création d’un voyage
 
-## 6.1 Données à renseigner par l’organisateur
+### 6.1 Données à renseigner par l’organisateur
 Lors de la création d’un voyage, l’organisateur doit renseigner :
 
 | Champ | Obligatoire | Description |
@@ -243,14 +243,14 @@ Lors de la création d’un voyage, l’organisateur doit renseigner :
 | Places réservées | Oui | Nombre de personnes attendues mais non inscrites |
 | Visibilité des contributions individuelles | Oui | Oui / Non |
 
-### Règles fonctionnelles
+#### Règles fonctionnelles
 - La durée du séjour doit être strictement positive
 - Le nombre de places réservées peut être égal à 0
 - La visibilité des contributions individuelles s’applique à l’ensemble du voyage
 
 ---
 
-## 6.2 Critères initiaux de l’organisateur
+### 6.2 Critères initiaux de l’organisateur
 Après la création du voyage, l’organisateur renseigne ses critères personnels comme n’importe quel membre :
 - villes souhaitées,
 - budget,
@@ -258,10 +258,10 @@ Après la création du voyage, l’organisateur renseigne ses critères personne
 
 ---
 
-## 6.3 Lien d’invitation
+### 6.3 Lien d’invitation
 Chaque voyage possède un lien d’invitation unique.
 
-### Règles fonctionnelles
+#### Règles fonctionnelles
 - Un seul lien d’invitation par voyage
 - Le lien est partageable librement
 - Le lien peut être révoqué par l’organisateur
@@ -272,7 +272,7 @@ Chaque voyage possède un lien d’invitation unique.
 
 ## 7. Rejoindre un voyage
 
-## 7.1 Parcours d’un nouveau participant
+### 7.1 Parcours d’un nouveau participant
 1. Ouverture du lien d’invitation
 2. Comptabilisation de la visite
 3. Création de compte ou connexion
@@ -282,20 +282,20 @@ Chaque voyage possède un lien d’invitation unique.
 
 ---
 
-## 7.2 Effet d’une nouvelle arrivée sur les places réservées
+### 7.2 Effet d’une nouvelle arrivée sur les places réservées
 Le produit doit permettre de conserver la logique d’anticipation du groupe sans créer de faux profils.
 
-### Règle fonctionnelle
+#### Règle fonctionnelle
 Lorsqu’un nouveau membre rejoint un voyage :
 - si le nombre de places réservées est supérieur à 0, il diminue de 1 ;
 - sinon, le groupe augmente sans réduction de places réservées.
 
-### Conséquence
+#### Conséquence
 La taille estimée du groupe reste cohérente avec l’intention initiale de l’organisateur, sans nécessiter de gestion individuelle de personnes non encore inscrites.
 
 ---
 
-## 7.3 État d’un membre venant de rejoindre
+### 7.3 État d’un membre venant de rejoindre
 Après avoir rejoint :
 - le membre apparaît dans la liste des membres,
 - son statut est **Critères manquants** tant qu’il n’a pas complété ses critères,
@@ -305,7 +305,7 @@ Après avoir rejoint :
 
 ## 8. Gestion du groupe
 
-## 8.1 Liste des membres
+### 8.1 Liste des membres
 Le voyage affiche la liste des membres réels ayant rejoint le voyage.
 
 Pour chaque membre, le système affiche :
@@ -315,31 +315,31 @@ Pour chaque membre, le système affiche :
 
 ---
 
-## 8.2 Places réservées
+### 8.2 Places réservées
 Les places réservées ne sont pas représentées comme des personnes. Elles sont affichées comme une donnée globale du voyage.
 
-### Informations visibles
+#### Informations visibles
 - nombre actuel de places réservées,
 - nombre de membres inscrits,
 - nombre de voyageurs estimé.
 
-### Formule
+#### Formule
 **Nombre de voyageurs estimé = membres actifs et inscrits + places réservées**
 
 Selon le contexte d’affichage, les membres partis ne sont pas comptés dans ce total.
 
 ---
 
-## 8.3 Modification des places réservées
+### 8.3 Modification des places réservées
 L’organisateur peut modifier les places réservées à tout moment.
 
-### Effets attendus
+#### Effets attendus
 Une modification des places réservées entraîne une mise à jour :
 - du nombre de voyageurs estimé,
 - de la capacité requise,
 - du catalogue d’annonces compatibles.
 
-### Cas d’usage
+#### Cas d’usage
 - plusieurs personnes sont finalement confirmées mais pas encore inscrites,
 - certaines places prévues ne sont plus nécessaires,
 - le groupe s’agrandit ou se réduit.
@@ -348,36 +348,36 @@ Une modification des places réservées entraîne une mise à jour :
 
 ## 9. Critères individuels
 
-## 9.1 Villes souhaitées
+### 9.1 Villes souhaitées
 Chaque membre peut indiquer une ou plusieurs villes.
 
-### Règles fonctionnelles
+#### Règles fonctionnelles
 - Une ville peut être proposée par plusieurs membres
 - Un membre peut modifier sa liste à tout moment
 
 ---
 
-## 9.2 Budget personnel
+### 9.2 Budget personnel
 Chaque membre indique le montant total qu’il est prêt à consacrer au logement.
 
-### Règles fonctionnelles
+#### Règles fonctionnelles
 - La devise est l’euro
 - Le budget correspond à une enveloppe globale pour le séjour
 - Le budget peut être modifié à tout moment
 
 ---
 
-## 9.3 Disponibilités
+### 9.3 Disponibilités
 Chaque membre indique ses disponibilités sous forme de plages de dates.
 
-### Règles fonctionnelles
+#### Règles fonctionnelles
 - Les disponibilités doivent permettre de calculer une intersection commune
 - Les dates sont traitées comme des dates calendaires
 - Les disponibilités peuvent être modifiées à tout moment
 
 ---
 
-## 9.4 Complétude des critères
+### 9.4 Complétude des critères
 Un membre devient **Actif** lorsqu’il a complété l’ensemble des critères attendus.
 
 Tant qu’un membre n’a pas complété ses critères, il apparaît avec le statut **Critères manquants**.
@@ -386,73 +386,73 @@ Tant qu’un membre n’a pas complété ses critères, il apparaît avec le sta
 
 ## 10. Calcul des critères collectifs
 
-## 10.1 Destinations collectives
+### 10.1 Destinations collectives
 Les destinations collectives correspondent à l’union des villes proposées par les membres actifs.
 
-### Logique
+#### Logique
 Si plusieurs membres ont renseigné des villes différentes, le voyage conserve l’ensemble de ces villes comme champ de recherche potentiel.
 
 ---
 
-## 10.2 Dates communes
+### 10.2 Dates communes
 Les dates communes correspondent à l’intersection des disponibilités des membres actifs.
 
-### Logique
+#### Logique
 Le système cherche les plages de dates satisfaisant simultanément les contraintes de l’ensemble des membres actifs.
 
-### Cas particulier
+#### Cas particulier
 Si aucune intersection n’existe :
 - le système l’indique clairement dans le dashboard,
 - le catalogue d’annonces compatibles ne peut pas être considéré comme pleinement fiable tant qu’aucune plage commune n’est trouvée.
 
 ---
 
-## 10.3 Pot commun
+### 10.3 Pot commun
 Le pot commun correspond à la somme des budgets personnels des membres actifs.
 
-### Règles
+#### Règles
 - Seuls les membres réels et actifs contribuent au pot commun
 - Les places réservées n’ajoutent aucun budget
 
 ---
 
-## 10.4 Budget par nuit
+### 10.4 Budget par nuit
 Le budget par nuit est calculé à partir du pot commun et de la durée du séjour.
 
-### Formule
+#### Formule
 **Budget par nuit = pot commun / durée du séjour**
 
 ---
 
-## 10.5 Nombre de voyageurs estimé
+### 10.5 Nombre de voyageurs estimé
 Le nombre de voyageurs estimé sert à déterminer la capacité minimale nécessaire.
 
-### Formule
+#### Formule
 **Nombre de voyageurs estimé = nombre de membres inscrits participant au voyage + places réservées**
 
-### Remarques
+#### Remarques
 - Les personnes non inscrites mais anticipées sont représentées uniquement via les places réservées
 - Les membres partis ne sont plus inclus dans ce calcul
 
 ---
 
-## 10.6 Capacité minimale requise
+### 10.6 Capacité minimale requise
 La capacité minimale requise correspond au nombre de voyageurs estimé.
 
-### Formule
+#### Formule
 **Capacité minimale requise = nombre de voyageurs estimé**
 
 ---
 
-## 10.7 Visibilité des contributions individuelles
+### 10.7 Visibilité des contributions individuelles
 Le voyage peut fonctionner selon deux modes :
 
-### Mode visible
+#### Mode visible
 Les membres peuvent voir :
 - le budget individuel de chacun,
 - la composition détaillée du pot commun.
 
-### Mode masqué
+#### Mode masqué
 Les membres voient uniquement :
 - le pot commun total,
 - les indicateurs collectifs dérivés.
@@ -463,12 +463,12 @@ L’organisateur peut définir ce paramètre pour l’ensemble du voyage.
 
 ## 11. Catalogue d’annonces compatibles
 
-## 11.1 Objectif
+### 11.1 Objectif
 Le catalogue affiche les annonces de logements jugées compatibles avec les critères collectifs du voyage.
 
 ---
 
-## 11.2 Conditions de compatibilité
+### 11.2 Conditions de compatibilité
 Une annonce est considérée comme compatible si elle respecte les critères collectifs en vigueur, notamment :
 - la ville fait partie des destinations collectives,
 - les dates sont compatibles avec les dates communes,
@@ -477,7 +477,7 @@ Une annonce est considérée comme compatible si elle respecte les critères col
 
 ---
 
-## 11.3 Contenu de chaque carte annonce
+### 11.3 Contenu de chaque carte annonce
 Chaque annonce affichée dans le catalogue peut présenter :
 - titre
 - ville
@@ -489,7 +489,7 @@ Chaque annonce affichée dans le catalogue peut présenter :
 
 ---
 
-## 11.4 Mise à jour du catalogue
+### 11.4 Mise à jour du catalogue
 Le catalogue doit refléter l’état courant des critères collectifs.
 
 Il est mis à jour lorsque :
@@ -502,7 +502,7 @@ Il est mis à jour lorsque :
 
 ---
 
-## 11.5 Cas d’absence de résultats
+### 11.5 Cas d’absence de résultats
 Si aucune annonce ne correspond aux critères collectifs, le système doit afficher un état explicite.
 
 Exemples de causes possibles :
@@ -515,40 +515,40 @@ Exemples de causes possibles :
 
 ## 12. Sélection d’annonces
 
-## 12.1 Finalité
+### 12.1 Finalité
 La sélection d’annonces permet de sortir certaines annonces du flux général pour constituer une liste restreinte d’options sérieusement envisagées.
 
 Cette sélection devient l’espace central de collaboration.
 
 ---
 
-## 12.2 Action de sélection
+### 12.2 Action de sélection
 Depuis le catalogue, un membre peut sélectionner une annonce.
 
-### Effets
+#### Effets
 - l’annonce est ajoutée à la section **Annonces sélectionnées**,
 - elle devient visible à tous les membres du voyage,
 - elle peut faire l’objet d’évaluations et de discussions.
 
 ---
 
-## 12.3 Unicité
+### 12.3 Unicité
 Une annonce déjà sélectionnée ne doit pas être dupliquée dans la sélection.
 
 ---
 
-## 12.4 Persistance des annonces sélectionnées
+### 12.4 Persistance des annonces sélectionnées
 Une annonce sélectionnée reste présente dans la sélection même si elle devient ultérieurement incompatible à la suite d’un recalcul.
 
-### Objectif
+#### Objectif
 Préserver l’historique de décision du groupe et éviter de faire disparaître brutalement une annonce déjà débattue.
 
-### Signal attendu
+#### Signal attendu
 L’annonce doit alors porter un indicateur visible signalant qu’elle n’est plus compatible avec les critères courants.
 
 ---
 
-## 12.5 Désélection
+### 12.5 Désélection
 Dans le MVP, la présence d’une action de retrait d’une annonce sélectionnée peut être prévue ou non selon l’arbitrage produit.  
 Si elle existe, elle doit être explicite et partagée.  
 Si elle n’existe pas, la sélection joue pleinement le rôle d’historique des options examinées.
@@ -557,15 +557,15 @@ Si elle n’existe pas, la sélection joue pleinement le rôle d’historique de
 
 ## 13. Conversations par annonce
 
-## 13.1 Principe
+### 13.1 Principe
 Chaque annonce sélectionnée dispose d’un espace de discussion dédié.
 
-### Objectif
+#### Objectif
 Permettre des échanges contextualisés sur une annonce précise sans mélanger tous les avis dans une conversation générale.
 
 ---
 
-## 13.2 Caractéristiques
+### 13.2 Caractéristiques
 - format texte uniquement,
 - pas de pièces jointes,
 - pas d’édition de message,
@@ -574,22 +574,22 @@ Permettre des échanges contextualisés sur une annonce précise sans mélanger 
 
 ---
 
-## 13.3 Anonymat
+### 13.3 Anonymat
 Les messages sont anonymes dans l’interface de conversation.
 
-### Finalité
+#### Finalité
 Encourager des remarques simples, directes et focalisées sur l’annonce plutôt que sur l’identité de l’auteur.
 
 ---
 
 ## 14. Évaluation des annonces sélectionnées
 
-## 14.1 Périmètre
+### 14.1 Périmètre
 Seules les annonces présentes dans la sélection peuvent être évaluées.
 
 ---
 
-## 14.2 Échelle d’évaluation
+### 14.2 Échelle d’évaluation
 Chaque membre peut attribuer à une annonce sélectionnée un niveau d’appréciation parmi les suivants :
 
 | Niveau | Valeur |
@@ -602,22 +602,22 @@ Chaque membre peut attribuer à une annonce sélectionnée un niveau d’appréc
 
 ---
 
-## 14.3 Valeur par défaut
+### 14.3 Valeur par défaut
 Si un membre n’a pas évalué explicitement une annonce sélectionnée, cette annonce reçoit pour ce membre une valeur neutre.
 
-### Règle
+#### Règle
 **Valeur par défaut = 3**
 
 Cette règle permet de produire un classement même si tous les membres n’ont pas encore voté.
 
 ---
 
-## 14.4 Modification d’un vote
+### 14.4 Modification d’un vote
 Un membre peut modifier son évaluation tant que le voyage est actif.
 
 ---
 
-## 14.5 Conditions de participation au vote
+### 14.5 Conditions de participation au vote
 Seuls les membres réels présents dans le voyage peuvent évaluer les annonces.  
 Les places réservées ne participent jamais au vote.
 
@@ -625,22 +625,22 @@ Les places réservées ne participent jamais au vote.
 
 ## 15. Classement collectif et podium
 
-## 15.1 Objectif
+### 15.1 Objectif
 Le podium permet d’ordonner les annonces sélectionnées selon la préférence collective du groupe.
 
 ---
 
-## 15.2 Calcul du score d’une annonce
+### 15.2 Calcul du score d’une annonce
 Le score total d’une annonce est la somme des évaluations de tous les membres actuellement pris en compte dans le voyage.
 
-### Principe
+#### Principe
 Pour chaque membre :
 - note explicite si le membre a voté,
 - note neutre sinon.
 
 ---
 
-## 15.3 Informations affichées dans le podium
+### 15.3 Informations affichées dans le podium
 Pour chaque annonce classée, le système doit afficher :
 - le rang,
 - le titre,
@@ -652,14 +652,14 @@ Pour chaque annonce classée, le système doit afficher :
 
 ---
 
-## 15.4 Gestion des égalités
+### 15.4 Gestion des égalités
 En cas d’égalité de score total :
 1. l’annonce ayant reçu le plus grand nombre de votes explicites passe devant ;
 2. si l’égalité persiste, l’annonce sélectionnée en premier passe devant.
 
 ---
 
-## 15.5 Recalcul du podium
+### 15.5 Recalcul du podium
 Le classement est recalculé si :
 - un membre vote,
 - un membre modifie son vote,
@@ -670,7 +670,7 @@ Le classement est recalculé si :
 
 ## 16. Dashboard du voyage
 
-## 16.1 Rôle du dashboard
+### 16.1 Rôle du dashboard
 Le dashboard constitue la vue principale du voyage. Il permet d’avoir une lecture instantanée :
 - de l’état du groupe,
 - des critères collectifs,
@@ -679,7 +679,7 @@ Le dashboard constitue la vue principale du voyage. Il permet d’avoir une lect
 
 ---
 
-## 16.2 Contenu de l’en-tête
+### 16.2 Contenu de l’en-tête
 Le dashboard doit afficher :
 - le titre du voyage,
 - la description,
@@ -689,7 +689,7 @@ Le dashboard doit afficher :
 
 ---
 
-## 16.3 Bloc “Groupe”
+### 16.3 Bloc “Groupe”
 Le dashboard doit présenter clairement :
 - le nombre de membres inscrits,
 - le nombre de places réservées,
@@ -697,7 +697,7 @@ Le dashboard doit présenter clairement :
 
 ---
 
-## 16.4 Bloc “Critères collectifs”
+### 16.4 Bloc “Critères collectifs”
 Le dashboard doit afficher :
 - destinations collectives,
 - dates communes,
@@ -708,7 +708,7 @@ Le dashboard doit afficher :
 
 ---
 
-## 16.5 Bloc “Statistiques”
+### 16.5 Bloc “Statistiques”
 Le dashboard doit afficher :
 - nombre d’annonces compatibles dans le catalogue,
 - nombre d’annonces sélectionnées,
@@ -720,7 +720,7 @@ Les statistiques de consultation du lien sont visibles par l’organisateur.
 
 ---
 
-## 16.6 Bloc “Membres”
+### 16.6 Bloc “Membres”
 Le dashboard affiche la liste des membres avec leur statut.
 
 | Type d’information | Attendu |
@@ -733,21 +733,21 @@ Le dashboard affiche la liste des membres avec leur statut.
 
 ## 17. Alertes et états d’attention
 
-## 17.1 Intersection de dates vide
+### 17.1 Intersection de dates vide
 Si aucune plage de dates commune n’existe entre les membres actifs :
 - un bandeau d’alerte doit apparaître,
 - le système doit indiquer que les disponibilités sont incompatibles.
 
 ---
 
-## 17.2 Budget insuffisant
+### 17.2 Budget insuffisant
 Si aucune annonce compatible n’entre dans le budget collectif :
 - un bandeau d’alerte doit apparaître,
 - le système doit signaler l’insuffisance budgétaire.
 
 ---
 
-## 17.3 Annonce sélectionnée devenue incompatible
+### 17.3 Annonce sélectionnée devenue incompatible
 Si une annonce déjà sélectionnée n’est plus compatible après recalcul :
 - elle reste visible dans la sélection,
 - elle porte un indicateur d’incompatibilité,
@@ -755,14 +755,14 @@ Si une annonce déjà sélectionnée n’est plus compatible après recalcul :
 
 ---
 
-## 17.4 Modification de la durée du séjour
+### 17.4 Modification de la durée du séjour
 Lorsque l’organisateur modifie la durée du séjour :
 - le système doit signaler qu’un recalcul global va intervenir,
 - la conséquence sur le budget par nuit et la compatibilité des annonces doit être implicite et compréhensible.
 
 ---
 
-## 17.5 Critères manquants
+### 17.5 Critères manquants
 Si des membres n’ont pas encore rempli leurs critères :
 - leur statut doit être visible,
 - le groupe doit comprendre que certains calculs reposent uniquement sur les membres déjà actifs.
@@ -786,13 +786,13 @@ Si des membres n’ont pas encore rempli leurs critères :
 
 ## 19. Départ d’un membre
 
-## 19.1 Départ volontaire ou retrait
+### 19.1 Départ volontaire ou retrait
 Un membre peut quitter le voyage.  
 L’organisateur peut également retirer un membre.
 
 ---
 
-## 19.2 Effets du départ
+### 19.2 Effets du départ
 Quand un membre quitte le voyage :
 - ses critères ne sont plus pris en compte,
 - son budget ne contribue plus au pot commun,
@@ -803,7 +803,7 @@ Quand un membre quitte le voyage :
 
 ---
 
-## 19.3 Impact sur la taille du groupe
+### 19.3 Impact sur la taille du groupe
 Le départ d’un membre réduit le nombre de membres inscrits pris en compte.  
 L’organisateur peut ensuite ajuster les places réservées s’il souhaite maintenir une taille estimée de groupe identique.
 
@@ -811,7 +811,7 @@ L’organisateur peut ensuite ajuster les places réservées s’il souhaite mai
 
 ## 20. Règles de visibilité
 
-## 20.1 Informations visibles par tous les membres
+### 20.1 Informations visibles par tous les membres
 Les membres peuvent consulter :
 - le voyage,
 - la liste des membres,
@@ -823,7 +823,7 @@ Les membres peuvent consulter :
 
 ---
 
-## 20.2 Informations spécifiques à l’organisateur
+### 20.2 Informations spécifiques à l’organisateur
 L’organisateur peut en plus consulter :
 - les statistiques d’ouverture du lien d’invitation,
 - les contrôles de gestion du voyage,
@@ -831,7 +831,7 @@ L’organisateur peut en plus consulter :
 
 ---
 
-## 20.3 Visibilité des budgets individuels
+### 20.3 Visibilité des budgets individuels
 Cette visibilité dépend exclusivement du paramètre du voyage :
 - activée : détail visible,
 - désactivée : seul le total collectif est visible.
@@ -840,20 +840,20 @@ Cette visibilité dépend exclusivement du paramètre du voyage :
 
 ## 21. Règles métier détaillées
 
-## 21.1 Le groupe ne repose que sur des personnes réelles
+### 21.1 Le groupe ne repose que sur des personnes réelles
 Le système ne crée pas de participant fictif.  
 Toute anticipation du groupe est portée uniquement par le nombre de places réservées.
 
 ---
 
-## 21.2 Les places réservées influencent la capacité mais pas les préférences
+### 21.2 Les places réservées influencent la capacité mais pas les préférences
 Les places réservées :
 - influencent la capacité minimale requise,
 - n’ajoutent ni budget, ni villes, ni disponibilités, ni votes.
 
 ---
 
-## 21.3 Les critères collectifs évoluent dans le temps
+### 21.3 Les critères collectifs évoluent dans le temps
 Les critères collectifs ne sont pas figés. Ils dépendent :
 - des membres présents,
 - de leurs critères à un instant donné,
@@ -862,19 +862,19 @@ Les critères collectifs ne sont pas figés. Ils dépendent :
 
 ---
 
-## 21.4 La sélection est un espace de décision, pas seulement de sauvegarde
+### 21.4 La sélection est un espace de décision, pas seulement de sauvegarde
 Une annonce sélectionnée n’est pas seulement “mise de côté” : elle devient un objet collectif de discussion et d’évaluation.
 
 ---
 
-## 21.5 Le classement n’exige pas une participation totale
+### 21.5 Le classement n’exige pas une participation totale
 Le système doit pouvoir produire un podium même si tous les membres n’ont pas voté.
 
 ---
 
 ## 22. Parcours fonctionnels principaux
 
-## 22.1 Parcours “Création et lancement”
+### 22.1 Parcours “Création et lancement”
 1. L’organisateur crée le voyage
 2. Il définit la durée, les places réservées et les règles de visibilité
 3. Il renseigne ses critères
@@ -882,7 +882,7 @@ Le système doit pouvoir produire un podium même si tous les membres n’ont pa
 
 ---
 
-## 22.2 Parcours “Construction du groupe”
+### 22.2 Parcours “Construction du groupe”
 1. Les participants ouvrent le lien
 2. Ils rejoignent le voyage
 3. Les places réservées diminuent si nécessaire
@@ -891,21 +891,21 @@ Le système doit pouvoir produire un podium même si tous les membres n’ont pa
 
 ---
 
-## 22.3 Parcours “Découverte des annonces”
+### 22.3 Parcours “Découverte des annonces”
 1. Les critères collectifs sont calculés
 2. Le catalogue affiche les annonces compatibles
 3. Les membres parcourent les résultats
 
 ---
 
-## 22.4 Parcours “Mise en shortlist”
+### 22.4 Parcours “Mise en shortlist”
 1. Un membre sélectionne une annonce du catalogue
 2. L’annonce entre dans la section des annonces sélectionnées
 3. Les autres membres peuvent la consulter, en discuter et l’évaluer
 
 ---
 
-## 22.5 Parcours “Convergence”
+### 22.5 Parcours “Convergence”
 1. Plusieurs annonces sont sélectionnées
 2. Les membres votent
 3. Le podium se met à jour
@@ -915,44 +915,44 @@ Le système doit pouvoir produire un podium même si tous les membres n’ont pa
 
 ## 23. Cas limites à couvrir fonctionnellement
 
-## 23.1 Voyage créé mais aucun autre membre n’a rejoint
+### 23.1 Voyage créé mais aucun autre membre n’a rejoint
 Le voyage reste utilisable par l’organisateur seul.  
 Les places réservées permettent d’anticiper la taille future du groupe.
 
 ---
 
-## 23.2 Membre rejoint mais ne remplit jamais ses critères
+### 23.2 Membre rejoint mais ne remplit jamais ses critères
 Il reste visible avec le statut **Critères manquants**.  
 Le groupe continue d’avancer avec les membres actifs.
 
 ---
 
-## 23.3 Les places réservées restent supérieures à zéro longtemps
+### 23.3 Les places réservées restent supérieures à zéro longtemps
 Ce cas est autorisé.  
 Le voyage peut fonctionner avec une taille de groupe partiellement anticipée.
 
 ---
 
-## 23.4 Le groupe réel devient plus grand que prévu
+### 23.4 Le groupe réel devient plus grand que prévu
 Si de nouveaux membres rejoignent alors qu’il n’y a plus de places réservées :
 - ils sont ajoutés normalement,
 - le nombre de voyageurs estimé augmente.
 
 ---
 
-## 23.5 Une annonce très appréciée devient incompatible
+### 23.5 Une annonce très appréciée devient incompatible
 Elle reste visible dans la sélection et dans le podium avec une mention claire d’incompatibilité.
 
 ---
 
-## 23.6 Un membre part après avoir beaucoup participé
+### 23.6 Un membre part après avoir beaucoup participé
 Ses messages restent, ses sélections restent, ses votes disparaissent, ses critères ne comptent plus.
 
 ---
 
 ## 24. Contenus et libellés métier recommandés
 
-## 24.1 Terminologie à privilégier
+### 24.1 Terminologie à privilégier
 - **Voyage**
 - **Organisateur**
 - **Membre**
@@ -967,7 +967,7 @@ Ses messages restent, ses sélections restent, ses votes disparaissent, ses crit
 
 ---
 
-## 24.2 Terminologie à éviter
+### 24.2 Terminologie à éviter
 - profils fictifs,
 - membres en attente non réels,
 - places nominatives non confirmées.
