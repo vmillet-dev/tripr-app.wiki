@@ -92,10 +92,10 @@ Le produit distingue deux niveaux :
 
 ## 4. Rôles
 
-## 4.1 Organisateur
+### 4.1 Organisateur
 L’organisateur est la personne qui crée le voyage. Il est également un participant au même titre que les autres et renseigne ses propres critères.
 
-### Droits de l’organisateur
+#### Droits de l’organisateur
 - Créer un voyage
 - Modifier les informations générales du voyage
 - Définir et ajuster le nombre de places réservées
@@ -105,17 +105,17 @@ L’organisateur est la personne qui crée le voyage. Il est également un parti
 - Modifier la visibilité des contributions individuelles
 - Retirer un membre du voyage
 
-### Contraintes
+#### Contraintes
 - Un voyage possède un seul organisateur
 - L’organisateur fait partie du groupe des participants
 - L’organisateur ne peut pas supprimer l’historique collectif du voyage dans le périmètre MVP
 
 ---
 
-## 4.2 Membre
+### 4.2 Membre
 Un membre est une personne ayant rejoint le voyage via le lien d’invitation et disposant d’un compte.
 
-### Droits du membre
+#### Droits du membre
 - Rejoindre un voyage
 - Renseigner ses critères personnels
 - Modifier ses critères
@@ -128,10 +128,10 @@ Un membre est une personne ayant rejoint le voyage via le lien d’invitation et
 
 ---
 
-## 4.3 Visiteur non inscrit
+### 4.3 Visiteur non inscrit
 Un visiteur non inscrit est une personne ayant ouvert le lien d’invitation sans avoir encore rejoint le voyage.
 
-### Rôle fonctionnel
+#### Rôle fonctionnel
 - Comptabilisé dans les statistiques de consultation du lien d’invitation
 - Ne peut ni voir le contenu interne du voyage, ni participer
 
@@ -230,7 +230,7 @@ Chaque annonce sélectionnée possède un fil de discussion indépendant.
 
 ---
 
-### 6. Création d’un voyage
+## 6. Création d’un voyage
 
 ### 6.1 Données à renseigner par l’organisateur
 Lors de la création d’un voyage, l’organisateur doit renseigner :
