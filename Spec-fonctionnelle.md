@@ -1,4 +1,4 @@
-# Spécification Fonctionnelle — Tripr (MVP v2.1)
+# Spécification Fonctionnelle — Tripr (MVP)
 
 ## 1. Vision produit
 
