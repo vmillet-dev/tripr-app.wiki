@@ -1,25 +1,34 @@
 # Spécification Fonctionnelle — Tripr (MVP)
 
 ## 1. Vision produit
+
 L'application permet à un groupe d'amis d'organiser un voyage collectif sans friction. Elle agrège des annonces de location depuis des sources externes (Airbnb, LeBonCoin pour le MVP), les filtre selon les besoins consolidés du groupe, et facilite la prise de décision collective via un système de vote par tier list. L'app ne gère pas les conflits humains — elle fournit un outil clair pour que le groupe décide ensemble.
  
 ---
  
 ## 2. Principes Techniques Structurants
  
-- **Stateless sur les annonces** : L'application ne stocke jamais le contenu des annonces (photos, textes, prix). Elle appelle les APIs sources à la volée selon les critères courants du groupe. Seuls les **identifiants des annonces sélectionnées** (shortlistées) sont persistés en base.
+- **Stateless sur les annonces** : L'application ne stocke jamais le contenu des annonces (photos, textes, prix). Elle appelle les APIs sources à la volée selon les critères courants du groupe. Seuls les **identifiants des annonces sélectionnées** sont persistés en base.
 - **Recalcul dynamique** : Dès qu'un critère change (nouveau membre, modification de disponibilité, départ d'un membre), les critères consolidés sont recalculés et un nouvel appel API est déclenché pour rafraîchir les annonces compatibles.
 - **Sources MVP** : Airbnb et LeBonCoin. L'intégration des sources est découplée et extensible.
-- **Annonces indisponibles** : Si une annonce shortlistée n'est plus retournée par l'API source, elle reste visible avec un badge d'état explicite (ex. : *Indisponible*, *Hors budget*). Elle n'est pas retirée silencieusement.
+- **Annonces indisponibles** : Si une annonce shortlistée n'est plus retournée par l'API source, elle reste visible avec un badge d'état explicite (ex. : *Indisponible*, *Hors budget*, *Dates incompatibles*). Elle n'est jamais retirée silencieusement.
  
 ---
  
-## 3. Authentification & Comptes
+## 3. Authentification & Accès
  
-- Création de compte par **email + mot de passe**.
-- Un compte est requis pour créer un voyage ou y participer de façon persistante.
-- L'accès par **lien de partage** permet de rejoindre un voyage sans compte préalable, mais le compte doit être créé ou connecté au moment de rejoindre pour que les données soient rattachées à l'utilisateur.
-- Le mode Explorer est accessible sans compte (lecture seule).
+- Authentification par **email + mot de passe**, sécurisée par **JWT avec refresh token**. Pas d'OAuth tiers dans le MVP.
+- Trois niveaux d'accès sur un voyage :
+ 
+| Niveau | Accès | Condition |
+|---|---|---|
+| **Visiteur read-only** | Consulte les critères consolidés, les annonces compatibles, les annonces sélectionnées et le podium (snapshot révélé). Ne peut pas voter, commenter, ni sélectionner. | Accès via lien d'invitation email sans compte connecté |
+| **Membre** | Accès complet : questionnaire, sélection, vote, commentaires | Compte connecté + avoir rejoint le voyage |
+| **Organisateur** | Tous les droits membre + configuration du voyage, révélation du podium, gestion des membres | Créateur du voyage |
+ 
+Le mode read-only est un **avant-goût** : une invitation implicite à créer un compte ou se connecter pour participer. L'interface doit rendre ce passage à l'action évident (CTA visible).
+ 
+Le mode Explorer est accessible sans compte, avec une limite à 3 annonces visibles (voir section 4).
  
 ---
  
@@ -29,221 +38,263 @@ L'application permet à un groupe d'amis d'organiser un voyage collectif sans fr
 Permettre à un utilisateur de consulter des annonces de location agrégées depuis plusieurs sources, selon des critères qu'il renseigne manuellement. C'est un mode de découverte individuel, sans logique collective.
  
 ### 4.2 Critères de recherche (saisis manuellement)
-- Localisation (ville ou région, champ libre avec autocomplete)
+- Localisation (ville ou région — champ libre avec autocomplete géographique)
 - Dates de séjour (date d'arrivée / date de départ)
 - Nombre de personnes
-- Budget total maximum
+- Budget total maximum pour la **location** uniquement (le transport et les activités sont hors périmètre de l'app)
  
 ### 4.3 Affichage des résultats
 Les résultats s'affichent sous forme de **cartes**. Chaque carte contient :
-- Photo principale de l'annonce
+- Photo principale
 - Titre
 - Localisation
 - Prix total pour le séjour
 - Source (icône ou label Airbnb / LeBonCoin)
 - Deux actions : **Voir l'annonce** (lien vers le site source) et **Ajouter aux favoris**
  
-Les favoris sont liés au compte de l'utilisateur. Ils ne sont pas partagés dans le contexte du mode Explorer (ils peuvent servir d'inspiration personnelle).
+Les favoris sont liés au compte de l'utilisateur. Ils ne sont pas partagés dans le contexte du mode Explorer.
+ 
+### 4.4 Limitation pour les visiteurs non connectés
+ 
+Un visiteur non connecté ne voit que les **3 premières annonces** retournées par l'API. Le reste de la liste est remplacé par des **cartes fantômes générées côté front avec des données fictives** — pas de données réelles envoyées au client, même partiellement. Un utilisateur inspectant les requêtes réseau ne peut pas récupérer les annonces masquées.
+ 
+Les cartes fantômes sont accompagnées d'un CTA invitant à créer un compte ou se connecter pour accéder à l'ensemble des résultats.
+ 
+Cette limite s'applique uniquement au mode Explorer. Elle ne s'applique pas à la consultation d'un voyage en read-only (voir section 3).
  
 ---
  
 ## 5. Mode Voyage
  
-C'est le cœur de l'application. Un membre crée un voyage, invite d'autres membres, chacun renseigne ses préférences, et le groupe vote collectivement sur des annonces compatibles.
- 
 ### 5.1 Cycle de vie d'un voyage
  
-Un voyage n'a pas d'étapes bloquantes. Il existe selon un état fluide avec deux statuts simples visibles par tous les membres :
+Un voyage est fluide, sans étapes bloquantes. Deux statuts simples :
  
 | Statut | Déclencheur |
 |---|---|
 | **En cours** | Dès la création du voyage |
-| **Terminé** | L'organisateur clôture manuellement le voyage |
+| **Terminé** | L'organisateur clôture manuellement |
  
-À tout moment, les critères peuvent évoluer (nouveau membre, membre qui quitte, modification de disponibilités) et les annonces compatibles se mettent à jour. Le vote peut commencer avant que tous les membres aient répondu.
+À tout moment : les critères évoluent, les annonces se rafraîchissent, les membres peuvent voter ou sélectionner de nouvelles annonces. Le podium ne se met à jour que sur action explicite de l'organisateur.
  
 ---
  
 ### 5.2 Création d'un voyage
  
 L'organisateur renseigne :
-- **Titre** du voyage (obligatoire)
+- **Titre** (obligatoire)
 - **Description** libre (optionnelle)
-- **Nombre de personnes attendu** (indicatif, peut évoluer)
+- **Nombre de personnes attendu** (indicatif)
 - **Mode budget** :
-  - *Pot commun* : les budgets individuels sont additionnés pour obtenir le budget total
-  - *Budget plancher* : le budget le plus bas parmi les membres définit le budget maximum applicable
-- **Anonymisation des budgets** : l'organisateur peut masquer les budgets individuels aux autres membres. Dans tous les cas, le **budget total ou le budget plancher** est toujours visible par tous.
+  - *Pot commun* : somme des budgets individuels
+  - *Budget plancher* : le budget le plus bas parmi les membres
+- **Anonymisation des budgets individuels** : l'organisateur peut masquer les montants individuels aux autres membres. Le budget total consolidé (somme ou plancher selon le mode) reste toujours visible par tous les membres connectés.
  
 ---
  
 ### 5.3 Invitation des membres
  
-Deux méthodes d'invitation :
-1. **Invitation par compte** : l'organisateur recherche un utilisateur ayant déjà un compte et l'ajoute directement.
-2. **Lien de partage** : l'organisateur génère un lien unique. Toute personne possédant ce lien peut rejoindre le voyage après connexion ou création de compte.
+L'organisateur invite via un **unique point d'entrée** : un champ de recherche par username ou email.
+ 
+**Cas 1 — Utilisateur trouvé en base**
+Si le compte existe, il est ajouté directement au voyage comme membre. Il reçoit une notification in-app à sa prochaine connexion.
+ 
+**Cas 2 — Email inconnu en base**
+Si l'email n'est pas trouvé, l'app propose d'envoyer une **invitation par email**. Le mail contient un lien unique rattaché au voyage. Ce lien :
+- Est réutilisable (pas d'expiration) — la personne peut revenir plus tard
+- Donne accès au voyage en **read-only** sans compte
+- Invite explicitement à créer un compte pour devenir membre actif (vote, sélection, commentaires)
+ 
+Dès que la personne crée son compte via ce lien, elle est automatiquement rattachée au voyage comme membre.
+ 
+Il n'existe pas de lien de partage générique public. Tout accès au voyage passe soit par une invitation nominative (compte existant), soit par une invitation email (compte à créer).
  
 ---
  
-### 5.4 Questionnaire membre (onboarding du voyage)
+### 5.4 Questionnaire membre
  
-Lorsqu'un membre rejoint un voyage, il répond à un questionnaire court et sequentiel, conçu pour ne pas perdre son attention. Les questions sont posées une par une, avec des interactions simples.
+Déclenché à l'entrée dans un voyage (après connexion). Questions posées **une par une**, séquentiellement, pour maximiser la complétion.
  
-| Question | Format |
-|---|---|
-| Quel est ton budget maximum pour ce séjour ? | Curseur ou champ numérique avec devise |
-| Quelle destination te vient en tête en premier ? | Champ texte libre avec autocomplete géographique (ville ou région) |
-| Quand es-tu disponible ? | Sélecteur de plages de disponibilité sur calendrier mensuel (plusieurs plages possibles) |
+| # | Question | Format UI |
+|---|---|---|
+| 1 | Quel est ton budget maximum pour la **location** ? *(Le transport et les activités ne sont pas pris en compte ici)* | Curseur avec valeur affichée en temps réel + bornes min/max adaptées au contexte |
+| 2 | Quelle destination te vient en tête en premier ? | Champ texte libre avec autocomplete géographique (ville ou région) |
+| 3 | Sur quelles périodes es-tu disponible ? | Sélecteur de fourchettes sur calendrier mensuel : l'utilisateur clique sur un début et une fin de période, peut ajouter plusieurs fourchettes, peut en supprimer. Interface minimaliste — pas de calendrier double-vue, une fourchette = deux clics. |
  
 **Règles :**
-- Le questionnaire peut être modifié après coup par le membre.
+- Le questionnaire peut être modifié à tout moment par le membre.
 - Chaque modification déclenche un recalcul des critères consolidés et un rafraîchissement des annonces compatibles.
+- Les réponses sont visibles par l'organisateur. Les budgets individuels peuvent être masqués selon le paramètre d'anonymisation.
  
 ---
  
 ### 5.5 Calcul des critères consolidés
  
-Les critères consolidés sont calculés automatiquement à partir des réponses de tous les membres actifs du voyage.
- 
-| Critère | Logique de consolidation |
+| Critère | Logique |
 |---|---|
-| **Budget** | Somme des budgets (pot commun) OU minimum des budgets (budget plancher), selon le mode choisi par l'organisateur |
-| **Destinations** | Toutes les destinations citées sont prises en compte. L'app n'en exclut aucune : l'objectif est de proposer un maximum d'annonces potentiellement surprenantes |
-| **Dates** | L'organisateur visualise les disponibilités de chacun et choisit manuellement une plage de dates. Il peut accepter un décalage ou une période partielle |
+| **Budget** | Somme (pot commun) ou minimum (budget plancher) des budgets de tous les membres actifs |
+| **Destinations** | Union de toutes les destinations citées — aucun filtre, toutes sont prises en compte pour maximiser la diversité des annonces |
+| **Dates** | Choix manuel de l'organisateur, éclairé par la vue des disponibilités agrégées (voir 5.6) |
 | **Nombre de personnes** | Nombre de membres actifs du voyage |
  
-**L'organisateur est seul décisionnaire sur les dates.** L'app affiche les disponibilités de chaque membre (sous forme de calendrier agrégé lisible), mais n'impose pas de dates automatiquement. L'organisateur choisit, en connaissance de cause, les dates qui conviennent le mieux au groupe.
+**Périmètre du budget** : uniquement le coût de la location. Le transport et les activités sont explicitement hors scope et hors calcul.
  
 ---
  
-### 5.6 Annonces compatibles
+### 5.6 Vue des disponibilités (organisateur)
+ 
+L'organisateur dispose d'une vue dédiée des disponibilités du groupe, accessible depuis la configuration du voyage. Elle présente un **calendrier mensuel agrégé** indiquant, pour chaque jour, le nombre de membres disponibles — par exemple sous forme de teinte ou d'indicateur numérique. Cette vue est un outil d'aide à la décision, pas un algorithme de choix automatique.
+ 
+L'organisateur choisit manuellement une plage de dates. Cette plage est ensuite utilisée dans les critères consolidés pour filtrer les annonces compatibles.
+ 
+**Les disponibilités agrégées sont visibles par tous les membres connectés** (pas les visiteurs read-only), sous une forme synthétique (ex. : "8/10 membres disponibles sur cette période") pour ne pas surcharger l'interface. Le détail par membre est réservé à la vue organisateur.
+ 
+---
+ 
+### 5.7 Annonces compatibles
  
 #### Déclenchement
-Les annonces compatibles sont appelées automatiquement à chaque mise à jour des critères consolidés (nouveau membre, modification des réponses, départ d'un membre, changement de dates par l'organisateur).
+Appel automatique à chaque mise à jour des critères consolidés. L'affichage se rafraîchit côté membre sans action requise.
  
-#### Affichage
-Les annonces s'affichent sous forme de **cartes**, similaires au mode Explorer :
+#### Cartes d'annonce
+Chaque carte affiche :
 - Photo principale
 - Titre
 - Localisation
-- Prix total
+- Prix total pour le séjour
 - Source
-- Deux actions : **Voir l'annonce** (lien source) et **Sélectionner** (passer en annonces intéressantes)
+- Badge d'état si pertinent (*Indisponible*, *Hors budget*, *Dates incompatibles*)
+- Action **Voir l'annonce** (lien source)
+- Action **Sélectionner** (ajouter aux annonces intéressantes)
  
-#### Qui peut sélectionner une annonce ?
-Tous les membres du voyage peuvent sélectionner une annonce pour la passer en "intéressantes".
+#### Qui sélectionne ?
+Tous les membres connectés. Les visiteurs read-only ne peuvent pas sélectionner.
  
-#### Gestion des annonces indisponibles
-Si une annonce sélectionnée n'est plus retournée par l'API source, elle reste affichée dans la section "intéressantes" avec un badge d'état :
-- **Indisponible** : l'annonce n'existe plus ou n'est plus accessible
-- **Hors budget** : l'annonce existe mais dépasse le budget consolidé actuel
-- **Dates incompatibles** : l'annonce n'est plus disponible sur la plage choisie
- 
-L'organisateur est notifié (badge ou indicateur visuel) lorsqu'une annonce shortlistée change d'état.
+#### Limite de sélection
+Chaque membre peut sélectionner **10 annonces maximum**. Lorsqu'il atteint cette limite, il doit **désélectionner une annonce existante** pour en ajouter une nouvelle. L'interface indique clairement le compteur (ex. : *7/10 annonces sélectionnées*).
  
 ---
  
-### 5.7 Annonces intéressantes & Système de vote
+### 5.8 Annonces intéressantes & Système de vote
  
 #### Section "Intéressantes"
-Les annonces sélectionnées par les membres sont regroupées dans une section dédiée. C'est ici que le vote a lieu.
+Regroupe toutes les annonces sélectionnées par les membres. Affichage en **cartes accordéon**.
  
-Chaque annonce est affichée sous forme de **carte accordéon** :
-- En état fermé : photo, titre, prix, localisation, source, badge d'état si pertinent, note moyenne actuelle
-- En état ouvert : détail complet récupéré depuis la source + zone de commentaires
+**État fermé :**
+- Photo, titre, prix, localisation, source
+- Badge d'état si pertinent
+- Indicateur de votes (affiché uniquement après la dernière révélation du podium par l'organisateur — voir 5.9)
+ 
+**État ouvert :**
+- Détail complet de l'annonce (récupéré depuis la source à la volée)
+- Zone de commentaires
  
 #### Tier list de vote (1 à 5)
-Chaque membre attribue une note de 1 à 5 à chaque annonce intéressante, selon une interface de **tier list visuelle** :
+Chaque membre place chaque annonce dans un tier selon une interface visuelle claire :
  
-| Tier | Label | Signification |
-|---|---|---|
-| 5 | ⭐⭐⭐⭐⭐ | Coup de cœur |
-| 4 | ⭐⭐⭐⭐ | J'aime bien |
-| 3 | ⭐⭐⭐ | Pourquoi pas |
-| 2 | ⭐⭐ | Pas convaincu |
-| 1 | ⭐ | Non |
+| Tier | Label |
+|---|---|
+| 5 | Coup de cœur |
+| 4 | J'aime bien |
+| 3 | Pourquoi pas |
+| 2 | Pas convaincu |
+| 1 | Non |
  
-**Règles du vote :**
-- Le vote est **personnel** : chaque membre vote indépendamment.
-- Les votes sont **visibles en temps réel** (note moyenne visible par tous après au moins un vote).
-- Un membre peut modifier son vote à tout moment tant que le voyage est *En cours*.
+**Règles :**
+- Le vote est **personnel et privé** jusqu'à la révélation du podium par l'organisateur.
+- Un membre peut modifier son vote à tout moment.
 - Un membre n'est pas obligé de noter toutes les annonces.
+- Les votes des autres membres ne sont **pas visibles** avant que l'organisateur révèle le podium — ce qui évite le biais d'alignement social.
+- Après une révélation, les membres peuvent continuer à voter et déplacer leurs annonces dans la tier list. Ces nouveaux votes ne seront visibles qu'à la prochaine révélation.
  
 #### Commentaires sur une annonce
-Dans l'accordéon d'une annonce intéressante, chaque membre peut laisser un **commentaire texte libre** pour donner son avis. Ce n'est pas une messagerie : il n'y a pas de réponses imbriquées, pas de mentions, pas de temps réel. C'est un espace d'avis asynchrone, visible par tous les membres.
+Dans l'accordéon d'une annonce, chaque membre peut laisser un **commentaire texte libre**. Les commentaires sont asynchrones, visibles par tous les membres connectés (pas les read-only). Pas de réponses imbriquées, pas de mentions.
+ 
+Chaque commentaire peut recevoir un **pouce haut ou pouce bas** — une seule réaction par membre par commentaire. C'est le seul niveau d'interaction sociale sur les commentaires.
  
 ---
  
-### 5.8 Podium — Résultats de la tier list
+### 5.9 Podium — Révélation des résultats
  
-Une section dédiée affiche les **3 annonces les mieux notées** selon la moyenne des votes du groupe, sous forme de podium visuel (1ère, 2ème, 3ème place).
+Le podium affiche les **3 annonces les mieux notées** selon la moyenne des votes du groupe.
  
-- Le podium est visible en temps réel dès qu'un vote est posé.
-- En cas d'égalité, l'annonce ayant été sélectionnée en premier est prioritaire (order de sélection).
-- Les annonces avec un badge *Indisponible* ou *Hors budget* restent dans le podium avec leur badge visible, afin de ne pas altérer silencieusement les résultats.
+#### Mécanisme de révélation
+- L'organisateur appuie sur un bouton **"Révéler le podium"** pour publier un snapshot des résultats à l'instant T.
+- Entre deux révélations, les membres votent librement sans voir les résultats agrégés.
+- À chaque révélation, le podium se met à jour avec les votes courants.
+- Il n'y a pas de limite au nombre de révélations.
  
----
- 
-### 5.9 Départ d'un membre
- 
-Un membre peut quitter un voyage à tout moment. Les conséquences sont :
-- Ses réponses au questionnaire sont retirées du calcul.
-- Les critères consolidés sont recalculés.
-- Les annonces compatibles sont rafraîchies.
-- Ses votes et commentaires sur les annonces intéressantes sont **supprimés**.
-- La moyenne des votes sur les annonces est recalculée en conséquence.
- 
-L'organisateur ne peut pas quitter son propre voyage. Il peut le clôturer (statut *Terminé*) ou transférer le rôle d'organisateur à un autre membre (hors scope MVP, à préciser en V2).
+#### Règles d'affichage
+- En cas d'égalité, l'annonce ayant été sélectionnée en premier est prioritaire.
+- Les annonces avec un badge *Indisponible* ou *Hors budget* restent dans le podium avec leur badge visible.
+- Le podium est visible par les visiteurs read-only (snapshot de la dernière révélation).
  
 ---
  
-## 6. Récapitulatif des Rôles
+### 5.10 Départ d'un membre
  
-| Action | Membre | Organisateur |
-|---|---|---|
-| Répondre au questionnaire | ✅ | ✅ |
-| Modifier ses réponses | ✅ | ✅ |
-| Consulter les annonces compatibles | ✅ | ✅ |
-| Sélectionner une annonce | ✅ | ✅ |
-| Voter sur une annonce | ✅ | ✅ |
-| Commenter une annonce | ✅ | ✅ |
-| Quitter le voyage | ✅ | ❌ |
-| Inviter des membres | ❌ | ✅ |
-| Générer le lien de partage | ❌ | ✅ |
-| Choisir les dates finales | ❌ | ✅ |
-| Configurer le mode budget | ❌ | ✅ |
-| Activer l'anonymisation des budgets | ❌ | ✅ |
-| Clôturer le voyage | ❌ | ✅ |
+Un membre peut quitter un voyage à tout moment. Conséquences :
+- Ses réponses au questionnaire sont retirées du calcul des critères consolidés.
+- Les critères sont recalculés, les annonces compatibles sont rafraîchies.
+- Ses votes et commentaires sont **supprimés**. La moyenne des votes est recalculée.
+- Ses annonces sélectionnées restent dans la shortlist (elles ont été sélectionnées collectivement, pas retirées).
+ 
+L'organisateur ne peut pas quitter son voyage. Il peut le clôturer (statut *Terminé*).
+ 
+---
+ 
+## 6. Récapitulatif des droits
+ 
+| Action | Visiteur read-only | Membre | Organisateur |
+|---|---|---|---|
+| Voir les critères consolidés | ✅ | ✅ | ✅ |
+| Voir les annonces compatibles | ✅ | ✅ | ✅ |
+| Voir les annonces sélectionnées | ✅ | ✅ | ✅ |
+| Voir le podium (dernier snapshot) | ✅ | ✅ | ✅ |
+| Voir les disponibilités agrégées (synthèse) | ❌ | ✅ | ✅ |
+| Voir les disponibilités détaillées par membre | ❌ | ❌ | ✅ |
+| Répondre au questionnaire | ❌ | ✅ | ✅ |
+| Sélectionner une annonce | ❌ | ✅ | ✅ |
+| Voter (tier list) | ❌ | ✅ | ✅ |
+| Commenter une annonce | ❌ | ✅ | ✅ |
+| Réagir à un commentaire (👍👎) | ❌ | ✅ | ✅ |
+| Quitter le voyage | ❌ | ✅ | ❌ |
+| Inviter / gérer les membres | ❌ | ❌ | ✅ |
+| Générer une invitation email | ❌ | ❌ | ✅ |
+| Choisir les dates finales | ❌ | ❌ | ✅ |
+| Configurer le mode budget | ❌ | ❌ | ✅ |
+| Révéler le podium | ❌ | ❌ | ✅ |
+| Clôturer le voyage | ❌ | ❌ | ✅ |
  
 ---
  
 ## 7. Notifications (MVP)
  
-Indicateurs visuels uniquement (badges) — pas d'email, pas de push pour le MVP.
+Indicateurs visuels uniquement (badges) — pas d'email, pas de push.
  
 | Événement | Destinataire |
 |---|---|
 | Nouveau membre a rejoint | Organisateur |
-| Un membre a répondu au questionnaire | Organisateur |
+| Un membre a répondu / modifié son questionnaire | Organisateur |
 | Un membre a quitté le voyage | Organisateur |
-| Une annonce shortlistée change d'état (indisponible, hors budget) | Organisateur |
-| Nouvelle annonce sélectionnée | Tous les membres |
-| Nouveau vote posé | Indicateur sur le podium (mise à jour temps réel) |
+| Une annonce shortlistée change d'état | Organisateur |
+| Nouvelle annonce sélectionnée par un membre | Tous les membres |
+| Podium révélé par l'organisateur | Tous les membres |
  
 ---
  
 ## 8. Hors Scope MVP
  
-Les éléments suivants sont explicitement exclus du MVP pour rester focalisé :
- 
 - Messagerie ou chat global entre membres
-- Gestion des paiements ou du pot commun financier réel
+- Réponses imbriquées sur les commentaires
+- Gestion des paiements ou pot commun financier réel
 - Notifications email ou push
 - Application mobile native
 - Transfert du rôle d'organisateur
-- Historique des versions de critères
 - Export PDF ou partage du podium
-- Support de sources d'annonces autres qu'Airbnb et LeBonCoin
+- Sources d'annonces autres qu'Airbnb et LeBonCoin
+- Prise en compte du transport ou des activités dans le budget
+- OAuth tiers (Google, Apple)
  
 ---
  
@@ -252,12 +303,14 @@ Les éléments suivants sont explicitement exclus du MVP pour rester focalisé :
 | Terme | Définition |
 |---|---|
 | **Voyage** | Projet de voyage collectif créé par un organisateur |
-| **Organisateur** | Membre créateur du voyage, avec des droits de configuration étendus |
-| **Membre** | Utilisateur ayant rejoint un voyage |
-| **Critères consolidés** | Agrégation des préférences de tous les membres actifs (budget, dates, destinations, nombre de personnes) |
+| **Organisateur** | Membre créateur du voyage, avec droits de configuration étendus |
+| **Membre** | Utilisateur connecté ayant rejoint un voyage |
+| **Visiteur read-only** | Utilisateur accédant au voyage via lien de partage sans être connecté — accès consultation uniquement |
+| **Critères consolidés** | Agrégation des préférences de tous les membres actifs (budget location, dates, destinations, nombre de personnes) |
 | **Annonces compatibles** | Annonces retournées par les APIs sources selon les critères consolidés courants |
 | **Annonces intéressantes** | Annonces sélectionnées par au moins un membre pour être soumises au vote |
 | **Tier list** | Système de notation personnelle de 1 à 5 sur les annonces intéressantes |
-| **Podium** | Affichage des 3 annonces les mieux notées par le groupe |
-| **Budget plancher** | Mode où le budget de l'annonce ne peut pas dépasser le budget du membre le moins aisé |
-| **Pot commun** | Mode où les budgets de tous les membres sont additionnés pour définir le budget total disponible |
+| **Podium** | Snapshot des 3 annonces les mieux notées, révélé manuellement par l'organisateur |
+| **Budget plancher** | Mode où le budget applicable est celui du membre le moins élevé |
+| **Pot commun** | Mode où les budgets de tous les membres sont additionnés |
+| **Révélation** | Action de l'organisateur qui publie le snapshot courant des votes au groupe |
